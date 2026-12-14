@@ -197,9 +197,13 @@ window covering the whole interval, and is not revoked at any instant of it.
 A grant with a missing or unsupported `limits.kind` is out of this profile
 and renders `NOT_VERIFIED`. The kind must be one of the frozen declaration
 types `FLOW`, `STOCK` or `ONE_SHOT`; a non-string kind is unsupported. Recognizing
-a declaration type does not establish remaining capacity or alter its legacy
-interpretation. Dynamic limits render `NOT_VERIFIED` unless their required state is
-independently evidenced — a declaration is not evidence (GROUNDING RULE).
+a declaration type verifies only the signed grant's subject, action class,
+validity and revocation status. It does not establish remaining capacity and
+must not be used as permission to execute an action. A consumer making a
+capacity-dependent decision requires a separate stateful profile, such as the
+reservation contract in `handshake-v1`; missing or unsupported state in that
+profile renders the decision `NOT_VERIFIED`. A declaration is not capacity
+evidence (GROUNDING RULE).
 **authority = CONFLICT** iff two mutually `root_sig`-valid statements about the
 same grant cannot both hold: duplicate `(grant_id, grant_version)` with
 different hashes, or two grants disagreeing on the same authority field at the

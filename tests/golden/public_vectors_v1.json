@@ -1,0 +1,29 @@
+{
+  "schema": "swarrm/public-verifier-vectors/v1",
+  "vectors": [
+    {
+      "id": "e1-only",
+      "path": "bundles/valid_e1.json",
+      "sha256": "4648d3945a416da85ba773e5c684f28ce000a026d9bd339ccd121f7578fe1a46",
+      "expected_verdict": "VERIFIED",
+      "expected_reason_code": "NONE",
+      "scope": "E1 base integrity only"
+    },
+    {
+      "id": "base-sepolia-rfc3161",
+      "path": "bundles/public_sample_sigstore.json",
+      "sha256": "bc4ba812b426d38ffa8a81fe1f6a9a6e0c421128b0e57f274804fd7dc13892a8",
+      "expected_verdict": "VERIFIED",
+      "expected_reason_code": "NONE",
+      "scope": "Base Sepolia test-network anchor and non-qualified RFC 3161 token; offline verdict remains E1"
+    },
+    {
+      "id": "key-rotation",
+      "path": "bundles/rotation_valid.json",
+      "sha256": "0e460c8a046d6a12c6bdbef3b1a70b25a673ed9b605b213f8fc9c9c0e63eeb53",
+      "expected_verdict": "VERIFIED",
+      "expected_reason_code": "NONE",
+      "scope": "authenticated key rotation"
+    }
+  ]
+}

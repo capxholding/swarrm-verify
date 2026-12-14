@@ -2,8 +2,8 @@
 # evd/anchor v1 — public-chain anchoring of checkpoints
 
 Status: NORMATIVE wire and verification profile. The Evidence Report's
-explicit live profile may derive E2 only from a covering Base (`8453`) or Base
-Sepolia (`84532`) anchor re-read through the caller-selected RPC **and** an
+explicit live profile may derive E2 only from a covering Base mainnet (`8453`)
+or Base Sepolia test-network (`84532`) anchor re-read through the caller-selected RPC **and** an
 RFC 3161 token terminating at a TSA root supplied by the relying party.
 Carried anchor/timestamp material alone remains a claim, timestamp-only E2
 does not ship, and the word "qualified" remains a separate external claim.
@@ -44,8 +44,8 @@ zero authority. The EVENT is the anchor; the sender address is incidental
 (anyone may pay to anchor a digest — a digest anchored by a stranger is still
 an anchored digest).
 
-The wire format can name a chain id. The current operated deployment uses Base
-Sepolia staging (chainId 84532); no Base-mainnet production claim is made.
+The wire format can name a chain id. The current operated deployment uses the
+Base Sepolia test network (chainId 84532); no Base-mainnet production claim is made.
 
 ## 3. AnchorRecord (wire format, embedded in bundles)
 
@@ -110,7 +110,7 @@ canonical-finality context:
 7. `block_ts` — the block's consensus timestamp must equal the record's
    `block_ts` (this is the field carrying temporal weight; an unchecked
    `block_ts` would allow backdated anchors); and
-8. for Base and Base Sepolia, the canonical inclusion block MUST be at or below
+8. for Base mainnet and the Base Sepolia test network, the canonical inclusion block MUST be at or below
    the RPC's `finalized` head. A `safe` or latest block is not a favourable
    confirmation. The local Anvil development profile uses its explicit
    immediate-finality policy but never contributes to E2.
@@ -126,7 +126,7 @@ the live read proves that address emitted the commitment, not that the contract
 has any independent authority. The CLI reports the result separately. The
 Evidence Report's explicit live mode may derive E2 for a receipt only when a
 successfully re-read checkpoint covers that receipt and `chain_id` is Base
-mainnet `8453` or Base Sepolia `84532`. A successful local-development or
+mainnet `8453` or the Base Sepolia test network `84532`. A successful local-development or
 unknown-chain read remains E1, and an offline report remains E1. Trust in the
 RPC/chain selection is an input, not something the bundle can supply about
 itself.
@@ -392,7 +392,7 @@ outage = skip and retry next cycle; it never blocks checkpointing or anchoring.
   new egress rather than trusting a stale RPC nonce.
 - A receipt first creates an internal `OBSERVED` state. The receipt transaction
   hash and block hash, the block fetched both by hash and number, the exact
-  transaction and every accepted event are bound as in §5. Base/Base Sepolia
+  transaction and every accepted event are bound as in §5. Base mainnet and Base Sepolia test-network
   remain non-exportable until that canonical block is at or below the RPC's
   `finalized` head. A pre-finality reorganisation is an append-only reorg event
   and returns the exact transaction to broadcast recovery; it never creates an

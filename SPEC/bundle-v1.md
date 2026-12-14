@@ -188,7 +188,7 @@ carried; sparse proof is never rendered as a complete checkpoint-history export.
   attack, but carried `anchor_records`/`tst_records` do not: the subject also
   supplies them. Offline verification awards no E2 label. Under the explicit
   live profile, a displayed receipt earns E2 only when a covering checkpoint is
-  re-read from Base (`8453`) or Base Sepolia (`84532`) in that run and its RFC
+  re-read from Base mainnet (`8453`) or the Base Sepolia test network (`84532`) in that run and its RFC
   3161 token terminates at a TSA root the relying party supplied out of band;
   see SPEC/anchor-v1.md. E3 is cumulative: every E2 condition must hold, both
   issuer and recorder signatures must verify, the recorder must be active in

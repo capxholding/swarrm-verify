@@ -61,7 +61,7 @@ A checkpoint is a signed statement of the log's state:
 |---|---|---|
 | E0 | receipt exists, intact | DSSE signature |
 | E1 | a presented receipt is intact and included in the presented authenticated history | inclusion + consistency under signed checkpoints; no claim that every relevant action was captured/exported |
-| E2 | independently rooted time and public commitment for the displayed receipt | the same covering checkpoint is re-read from Base (`8453`) or Base Sepolia (`84532`) in this report run **and** has an RFC 3161 token terminating at a TSA root supplied by the relying party; never bundle-carried trust material or a local/unknown chain |
+| E2 | independently rooted time and public commitment for the displayed receipt | the same covering checkpoint is re-read from Base mainnet (`8453`) or the Base Sepolia test network (`84532`) in this report run **and** has an RFC 3161 token terminating at a TSA root supplied by the relying party; never bundle-carried trust material or a local/unknown chain |
 | E3 | E2 plus dual attestation by the tenant issuer and a trusted registered-recorder key | every E2 requirement holds, and the recorder co-signature and issuer signature both verify, with the recorder key supplied out of band and constrained by the authenticated log to an active non-issuer recorder role; this proves control of that named key, not legal or organisational independence |
 
 **Award law (NORMATIVE as of the relying-party-rooted evidence-level
@@ -149,6 +149,20 @@ Rules (all normative):
    checkpoint proving the log already held a receipt refutes any later
    admission claim; a leaf no presented checkpoint covers is unconstrained by
    this rule).
+
+### 5.1 Operational revocation procedure
+
+Revocation does not edit or remove an earlier key record. An operator prepares
+an `evd.key.revoked` event for the exact `kid` and effective time, obtains the
+required signature from a currently active key, appends the event to the same
+tenant log, and produces a new signed checkpoint that covers it. The operator
+then distributes that checkpoint and the complete covered key-log history to
+relying parties. A relying party must pin the tenant's genesis receipt hash
+out of band, replay the covered history, and reject later material from the
+revoked key under rule 4 above. A lost or compromised signing key is not
+revoked merely by changing a configuration file or removing a public key from
+a list; until the authenticated revocation event is committed and covered, the
+log contains no verifiable revocation statement.
 
 **Documented limitation:** omission of the LATEST key event (tail
 truncation) is not detectable purely offline in general; mid-history omissions
