@@ -187,6 +187,7 @@
     }
 
     function handleFile(f) {
+      file.value = "";
       if (!presentation) { rejectInput("The verifier is not ready. Wait for loading to finish, then try again."); return; }
       return presentation.readInput(() => presentation.readFileBounded(f, MAX_INPUT_BYTES), (bytes) => {
         let offset = 0;
