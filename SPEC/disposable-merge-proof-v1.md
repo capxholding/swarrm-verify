@@ -4,7 +4,8 @@
 `swarrm/accepted-pr-merge-proof/v1` uses the existing accepted-PR merge caller
 and exact plan fields, but proves a disposable exercise, never production
 qualification. Production `swarrm/accepted-pr-merge/v1` remains restricted to
-`capxholding/swarrm-core` and its immutable repository ID.
+the current repository and immutable repository ID declared by
+`ci/repository_identity.json`.
 
 The proof target must have a current committed entry in
 `ci/disposable_merge_authority.json`. Each entry has exactly `repository`,

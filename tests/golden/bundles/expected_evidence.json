@@ -126,11 +126,51 @@
       "trusted_tst_checkpoints": []
     }
   },
+  "issuer_cosign_named_recorder": {
+    "with_trust": {
+      "recorder_attested": [],
+      "trusted_tst_checkpoints": []
+    },
+    "without_trust": {
+      "recorder_attested": [],
+      "trusted_tst_checkpoints": []
+    }
+  },
   "legacy_custom_cosign": {
     "with_trust": {
       "recorder_attested": [
         2
       ],
+      "trusted_tst_checkpoints": []
+    },
+    "without_trust": {
+      "recorder_attested": [],
+      "trusted_tst_checkpoints": []
+    }
+  },
+  "recorder_rotation_successor": {
+    "with_trust": {
+      "recorder_attested": [],
+      "trusted_tst_checkpoints": []
+    },
+    "without_trust": {
+      "recorder_attested": [],
+      "trusted_tst_checkpoints": []
+    }
+  },
+  "recorder_single_signature": {
+    "with_trust": {
+      "recorder_attested": [],
+      "trusted_tst_checkpoints": []
+    },
+    "without_trust": {
+      "recorder_attested": [],
+      "trusted_tst_checkpoints": []
+    }
+  },
+  "scitt_cosign_named_recorder": {
+    "with_trust": {
+      "recorder_attested": [],
       "trusted_tst_checkpoints": []
     },
     "without_trust": {

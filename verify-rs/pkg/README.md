@@ -9,6 +9,11 @@ external trust root or security review. The split has hardened the spec:
 the leaf-hash prefix bug (RFC 6962 `0x00`) was caught precisely because the
 two implementations disagreed on one fixture.
 
+The public vector manifest at `../tests/golden/public_vectors_v1.json` identifies
+three representative bundles by exact SHA-256: E1-only, a Base Sepolia
+test-network anchor with an RFC 3161 token, and authenticated key rotation.
+Each remains part of the shared Python and Rust golden suite.
+
 The committed dependency graph is authoritative. The native verification gate
 uses Rust 1.90.0 and refuses to update it:
 

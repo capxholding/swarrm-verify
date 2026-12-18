@@ -100,3 +100,18 @@ fn public_sample_uses_a_real_sigstore_token_under_the_supplied_root() {
     assert_eq!(got["ok"], Value::Bool(true));
     assert_eq!(sorted_str(&got["trusted_tst_checkpoints"]), vec!["1bea54aa22cf39b0d9af2a37058e07c08411f559bcbe8143f60cddcd471bdf1b"]);
 }
+
+#[test]
+fn valid_hostile_recorder_profiles_never_gain_authority() {
+    let dir = golden_dir();
+    let trust = read(&dir, "trust_evidence.json");
+    let cases = ["issuer_cosign_named_recorder", "recorder_rotation_successor", "recorder_single_signature", "scitt_cosign_named_recorder"];
+    for name in cases {
+        let report = swarrm_verify::verify_bundle(&read(&dir, &format!("{name}.json")), Some(&trust));
+        assert_eq!(report["ok"], Value::Bool(true), "{name}");
+        assert_eq!(report["recorder_attested"], serde_json::json!([]), "{name}");
+    }
+    let positive = swarrm_verify::verify_bundle(&read(&dir, "legacy_custom_cosign.json"), Some(&trust));
+    assert_eq!(positive["ok"], Value::Bool(true));
+    assert_eq!(positive["recorder_attested"], serde_json::json!([2]));
+}

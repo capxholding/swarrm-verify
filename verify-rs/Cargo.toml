@@ -14,13 +14,13 @@ crate-type = ["rlib", "cdylib"]  # cdylib is the browser/Node wasm-pack surface
 
 [dependencies]
 serde = "1"
-serde_json = { version = "1", features = ["float_roundtrip"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 # RFC 8785 uses ECMAScript Number::toString for finite binary64 values.
 ryu-js = "=1.0.3"
 # `oid` feature: digest types carry AssociatedOid so rsa's Pkcs1v15Sign can
 # build the DigestInfo prefix (const-oid is already in the graph via der/p256).
 sha2 = { version = "0.10", features = ["oid"] }
-ed25519-dalek = "2"
+ed25519-dalek = "3"
 base64 = "0.22"
 # RFC 3161 parity crates. Exact pins are mirrored in ci/architecture_policy.json.
 p256 = "=0.14.0"
