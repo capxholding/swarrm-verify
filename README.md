@@ -13,6 +13,8 @@ Version 2 changes the native report API and browser result schema. Read the
 [Verify a bundle](https://swarrm.ai/verify) ·
 [Download the sample](https://swarrm.ai/samples/sample_bundle.json) ·
 [Read the specifications](SPEC/) ·
+[Read the reliance boundary](docs/RELIANCE.md) ·
+[Use the public test vectors](tests/golden/public_vectors_v1.json) ·
 [Check the release digests](https://swarrm.ai/INTEGRITY.txt) ·
 [Review the security model](security/H22.md)
 
@@ -68,14 +70,14 @@ recorded action (exact semantics in [`SPEC/log-v1.md`](SPEC/log-v1.md) and
 |---|---|
 | **E0** | A receipt is present, intact, and signed. |
 | **E1** | E0 plus inclusion and consistency in the presented signed, authenticated history. |
-| **E2** | E1 plus the same covering checkpoint confirmed live on Base or Base Sepolia and an RFC 3161 timestamp chain terminating at a root selected by the relying party. |
+| **E2** | E1 plus the same covering checkpoint confirmed live on Base mainnet or the Base Sepolia test network and an RFC 3161 timestamp chain terminating at a root selected by the relying party. |
 | **E3** | E2 plus matching signatures from the tenant issuer and an active registered-recorder key selected by the relying party. |
 
 The browser verifier establishes the local E1 basis. Rust also exposes trusted
 timestamp and recorder-attestation facts. The separate
 [Swarrm Python CLI and Evidence Report path](https://pypi.org/project/swarrm/)
-performs the live Base or Base Sepolia confirmation and composes those facts to
-establish E2 and E3.
+performs the live Base mainnet or Base Sepolia test-network confirmation and
+composes those facts to establish E2 and E3.
 
 ## Counterparty Assurance
 
@@ -178,6 +180,8 @@ coverage, history, or post-action evidence readiness in v1.
 | [`verify-rs/pkg/`](verify-rs/pkg/) | Committed, digest-pinned browser release artifact |
 | [`tests/golden/`](tests/golden/) | Shared valid and hostile fixtures with expected results |
 | [`SPEC/`](SPEC/) | Evidence, log, anchor, certificate, and authority wire formats |
+| [`docs/RELIANCE.md`](docs/RELIANCE.md) | What a relying party may and may not conclude |
+| [`tests/golden/public_vectors_v1.json`](tests/golden/public_vectors_v1.json) | Versioned public bundle vectors and expected verdicts |
 | [`fuzz/`](fuzz/) | Bounded fuzz targets seeded from the hostile corpus |
 | [`security/`](security/) | Security boundary, release controls, and OpenVEX statement |
 

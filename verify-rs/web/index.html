@@ -1,8 +1,9 @@
 <!-- Apache-2.0 (public verifier repo) -->
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Swarrm — verify an evidence bundle locally, in your browser</title>
   <style>
     body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 3rem auto; padding: 0 1rem; color: #16161a; }
@@ -13,7 +14,7 @@
     .note { color: #666; font-size: 14px; }
     button { font: inherit; padding: 6px 12px; margin-top: .5rem; }
     code { background: #f4f4f6; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
-    #integrity { color: #888; font-size: 12px; margin-top: 2rem; }
+    #integrity { overflow-wrap: anywhere; color: #666; font-size: 12px; margin-top: 2rem; }
     #cert table { border-collapse: collapse; font-size: 13px; }
     #cert td { border: 1px solid #ddd; padding: 2px 8px; }
   </style>
@@ -77,8 +78,8 @@
     // asset has to match before JavaScript executes or WASM instantiates.
     const EXPECTED_RELEASE_DIGESTS = Object.freeze({
       module: "7b36420be6830fffcd27cad8ac96ae2fc8dea524ac0898e34b4663010d9fa902",
-      wasm: "c7cdf2b97a90ac84415cb5490babe24b6a2e5667d5cc1ebac2c3cdc8526ebe91",
-      presentation: "f49c91ee93432f4a77979d1ed2b1395fc0bdecaf1d433b07c8a1c6ecce1cf6c1",
+      wasm: "acd69742f3c88050098f152a97a3e026ac57d539440b2e9dce74e63c678afc11",
+      presentation: "edd24d9e96dee84cc9b63e13aa52cbaf59fa8283683279be622d12674d3704f9",
     });
 
     async function fetchPinnedAsset(url, expected, label) {
@@ -190,6 +191,7 @@
       file.value = "";
       if (!presentation) { rejectInput("The verifier is not ready. Wait for loading to finish, then try again."); return; }
       return presentation.readInput(() => presentation.readFileBounded(f, MAX_INPUT_BYTES), (bytes) => {
+        verdict.scrollIntoView({ block: "center" });
         let offset = 0;
         while (offset < bytes.length &&
           (bytes[offset] === 0x09 || bytes[offset] === 0x0a ||

@@ -18,7 +18,7 @@ from this source tree):
     7b36420be6830fffcd27cad8ac96ae2fc8dea524ac0898e34b4663010d9fa902
 Expected sha256 of swarrm_verify_bg.wasm (the canonical x86_64 Linux CI build
 from this source tree):
-    c7cdf2b97a90ac84415cb5490babe24b6a2e5667d5cc1ebac2c3cdc8526ebe91
+    acd69742f3c88050098f152a97a3e026ac57d539440b2e9dce74e63c678afc11
 This artifact was rebuilt on x86_64 Linux with Rust 1.90.0 and checksummed
 wasm-pack 0.15.0, wasm-bindgen CLI 0.2.126 and Binaryen 117 release binaries.
 CI asserts exact-byte reproduction on that host; other host platforms can
@@ -30,7 +30,7 @@ client-side only and does not upload a bundle you choose. The pins do not by
 themselves audit the source, authenticate the page that displays them,
 establish external trust roots, or prove capture completeness.
 Expected sha256 of verification_presentation.js
-  f49c91ee93432f4a77979d1ed2b1395fc0bdecaf1d433b07c8a1c6ecce1cf6c1
+  edd24d9e96dee84cc9b63e13aa52cbaf59fa8283683279be622d12674d3704f9
 This presentation source is website/pkg/verification_presentation.js at the
 bound core/public source revision. It is copied unchanged into the web build
 output and checked before execution, separately from the WASM verifier.
