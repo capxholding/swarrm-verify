@@ -46,11 +46,13 @@ function bundleSummary(bundle, r, manifestAbsent, passed, requireManifest) {
 const isDisputeObject = value => value && typeof value === "object" && !Array.isArray(value);
 const disputeObjectKeys = value => isDisputeObject(value) ? Object.keys(value).sort().join(",") : "";
 function checkDisputeFacts({package_digest, reconciliation: r}) {
+  const schemas = ["evd/two-party-reconciliation/v1", "evd/two-party-reconciliation/v2"];
+  const counts = r?.schema === schemas[1] ? "AGREEMENT,CONFLICT,UNCOMPARABLE,UNSUPPORTED,contested" : "AGREEMENT,CONFLICT,UNSUPPORTED,contested";
   if (!/^[0-9a-f]{64}$/.test(package_digest) ||
       disputeObjectKeys(r) !== "claims,parties,schema,scope,summary" ||
-      r.schema !== "evd/two-party-reconciliation/v1" || typeof r.scope !== "string" || !r.scope ||
+      !schemas.includes(r.schema) || typeof r.scope !== "string" || !r.scope ||
       !Array.isArray(r.claims) || !isDisputeObject(r.parties) ||
-      Object.keys(r.parties).length !== 2 || disputeObjectKeys(r.summary) !== "AGREEMENT,CONFLICT,UNSUPPORTED,contested" ||
+      Object.keys(r.parties).length !== 2 || disputeObjectKeys(r.summary) !== counts ||
       !Object.values(r.summary).every(value => Number.isSafeInteger(value) && value >= 0)) throw new Error("incompatible dispute facts");
 }
 function parseDisputeResult(raw) {
@@ -99,7 +101,8 @@ export function createPresentation(elements, verifyBundleJson, verifyDisputeJson
         : "The carried bundles or reconciliation do not verify as a complete dispute package.";
       return;
     }
-    detail.textContent = r.reconciliation.scope + " Labels identify the presented parties; they are not independently authenticated legal identities.";
+    const legacy = r.reconciliation.schema === "evd/two-party-reconciliation/v1" ? "Band-level comparison only. Equal bands and classes do not prove equal amounts or counterparties. " : "";
+    detail.textContent = legacy + r.reconciliation.scope + " Labels identify the presented parties; they are not independently authenticated legal identities.";
     bundleDigest.textContent = "Dispute package SHA-256 (JCS): " + r.package_digest;
     bundleDigest.hidden = false;
     disputeFacts.textContent = JSON.stringify(r.reconciliation, null, 2);
@@ -120,7 +123,7 @@ export function createPresentation(elements, verifyBundleJson, verifyDisputeJson
     let bundle;
     try { bundle = JSON.parse(text); }
     catch { rejectInput("That file is not valid JSON."); return false; }
-    if (bundle?.schema === "evd/dispute-artifact/v1") { showDispute(bundle, raw); return false; }
+    if (["evd/dispute-artifact/v1", "evd/dispute-artifact/v2"].includes(bundle?.schema)) { showDispute(bundle, raw); return false; }
     if (bundle?.schema !== KNOWN_SCHEMA) { rejectInput("unknown bundle schema; this verifier understands " + KNOWN_SCHEMA); return false; }
     let r;
     try { r = parseVerificationResult(verifyBundleJson(raw)); }

@@ -131,12 +131,38 @@ This includes the existing non-string compatibility behavior, not a claim of
 semantic equivalence between JSON types. A missing material field remains
 absent rather than becoming an invented value.
 
-Reconciliation compares stated non-time material fields exactly after this
+By default reconciliation compares stated non-time material fields exactly after this
 projection. Whitespace, decimal scale, case and composed/decomposed Unicode
 therefore remain distinguishable. Only source-effect time uses the existing
 manifest-declared tolerance; missing or unparseable times establish no temporal
 disagreement. Normalization itself authenticates nothing and proves neither
 source population nor coverage completeness.
+
+**Decimal amounts (NORMATIVE).** A SourceManifest approved before the period
+may select `mapping_version: "money-decimal-v1"` for monetary records. Declare
+`value` and `currency` for each participating action class. Map both amounts
+in the same unit. For example, a refund tool can send the number `383.9` and
+the service can record the text `"383.90"`. Both project to `"383.9"`.
+
+After deduplication and linkage, project each stated `value` independently
+for material comparison and the v1 verdict input. Accept only plain decimal
+text matching `-?(0|[1-9][0-9]*)(\.[0-9]+)?` in full, using the decimal
+spelling of a numeric input. Reject unsupported spellings. Remove trailing
+fractional zeros and an empty decimal point. Preserve the sign, including on
+zero. Never round, convert units, or apply a tolerance. Use decimal text at
+capture when parsing a number would lose precision. Missing fields remain
+absent. Refuse a linked monetary pair if neither side states an amount or
+neither states a currency. Count a domain toward corroboration depth only
+when its uniquely linked event yields `MATCHED`. A match says nothing
+about a recipient absent from both records.
+
+Keep the original spellings on the facts. Source bytes, proof digests,
+event identity, linkage keys, currency, counterparties, other mappings and
+two-party disclosure comparisons are unchanged. Carry the selected mapping
+through corrections and verdict construction. Reject a substituted mapping
+including different material fields in the coverage document or a
+different version in the bound coverage document or batch.
+Verifiers still compare the resulting text exactly.
 
 - **DeclarativeHttpsConnector** — config-driven paginated full-feed read
   (GET base_url + cursor/page params; `authenticated_read_transcript`

@@ -294,3 +294,53 @@ For compatibility, v1 distinct material values retain the producer's
 floating-point exponent spelling. This comparison representation is separate
 from the package digest's RFC 8785 canonicalization. Boolean and numeric
 values remain distinct, including in carried summary counts.
+
+## 11. Two-party payment comparison (v2)
+
+New producers MUST emit `evd/dispute-artifact/v2` and
+`evd/two-party-reconciliation/v2`. Section 10 remains frozen. A reader MUST
+use the outer schema to select the rules, refuse mixed versions and label
+v1 results **band-level comparison** wherever presented. A v1 agreement
+does not establish equal amounts or counterparty identities. Never rewrite
+a v1 statement or infer an exact match from it.
+
+The v2 artifact has exactly the six members in §10 plus `disclosures`, an
+object keyed by the same two party labels. Each value is a list, empty by
+default. Each element is one disclosure-v1 package. Release is optional
+per receipt and field. Anyone receiving the package can read the opened
+values and nonces. The scope and HTML MUST indicate whether it contains
+opened values. The enclosing verification result, limits, distinct-log
+checks, claim population, ordering and full recomputation rules in §10
+still apply. The package digest covers the disclosures too.
+
+After verifying both bundles, match each opening by `receipt_hash` to a
+correlated, non-system `payment.execute` receipt in **that party's own
+export**. Verify the opening under disclosure-v1 for that receipt. Admit
+only `amount_exact` in `evd/v1/payment.amount` and `counterparty_id` in
+`evd/v1/payment.counterparty`. A duplicate (receipt, field), wrong party,
+absent or ineligible receipt, wrong domain, empty or invalid UTF-8 payload,
+or failed opening MUST refuse the entire package. An opening applies only
+to its named receipt, never to other receipts with the same action ID.
+Compare decoded payload bytes exactly. Display their UTF-8 text without
+numeric conversion, folding, trimming or Unicode normalization. A plaintext
+field, band, class or commitment digest cannot substitute for an opening.
+
+Keep the v1 context comparisons. Append the two opened fields in the order
+above. For each field compare the sets of distinct values and report the
+values on each side of a conflict. Evaluate all fields before deciding.
+
+1. Any difference between nonempty sets gives `CONFLICT`, even when
+   another field is missing.
+2. A missing party or a field available on only one side gives
+   `UNSUPPORTED`. This includes a requested claim with no receipts.
+3. Otherwise `AGREEMENT` requires one common exact amount, currency and
+   counterparty across **every** receipt for that claim. Each receipt must
+   supply both openings and a nonempty currency. This prevents partial
+   disclosure or swapped values across retries from establishing agreement.
+4. All other claims are `UNCOMPARABLE`. State the limitation explicitly.
+   When both openings are absent, state that the exact amount and
+   counterparty were not compared.
+
+Only agreement is uncontested. Count each claim in exactly one outcome
+including a separate `UNCOMPARABLE` count, and count contested claims
+separately. These outcomes describe the presented evidence only.
