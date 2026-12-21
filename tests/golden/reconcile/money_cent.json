@@ -1,0 +1,58 @@
+{
+  "action": {
+    "action_class": "refund.created",
+    "action_id": "refund-1",
+    "currency": "USD",
+    "value": "383.9"
+  },
+  "authority": {
+    "authority": "NOT_VERIFIED",
+    "identity": "NOT_VERIFIED",
+    "integrity": "INVALID",
+    "intent": "NOT_RECORDED",
+    "intent_interval": {
+      "lower": null,
+      "upper": null
+    }
+  },
+  "claim": {
+    "action_class": "refund.created",
+    "action_id": "refund-1",
+    "counterparty": "store",
+    "currency": "USD",
+    "schema": "evd/claim/v1",
+    "value": "383.9"
+  },
+  "client_attestation_present": false,
+  "event_matches": [
+    {
+      "echoed_action_id": true,
+      "event_key": "ev-1",
+      "final": true,
+      "immutable_ref_match": false,
+      "material_mismatch": false,
+      "unique_field_match": false
+    }
+  ],
+  "events": [
+    {
+      "counterparty": "store",
+      "currency": "usd",
+      "event_key": "ev-1",
+      "finality": "final",
+      "order": "refund-1",
+      "schema": "evd/source-event/v1",
+      "source_identity_ref": "service/refunds",
+      "value": "383.91"
+    }
+  ],
+  "fork_findings_open": false,
+  "schema": "evd/verdict-input/v2",
+  "source_manifest": {
+    "material_fields": [
+      "value",
+      "currency",
+      "counterparty"
+    ]
+  }
+}

@@ -1,8 +1,6 @@
 Swarrm public verifier — build integrity
 =========================================
 CANDIDATE BUILD — NOT PUBLISHED OR RELEASE-QUALIFIED.
-Public source synchronization remains required. Any public revision below
-identifies the published predecessor, not the source of these candidate bytes.
 The release's exact-source comparison must pass before this notice is removed.
 The verifier that runs in your browser must be auditable: you should be able
 to confirm the WASM you are served is the one built from this repo's source
@@ -18,7 +16,7 @@ from this source tree):
     7b36420be6830fffcd27cad8ac96ae2fc8dea524ac0898e34b4663010d9fa902
 Expected sha256 of swarrm_verify_bg.wasm (the canonical x86_64 Linux CI build
 from this source tree):
-    acd69742f3c88050098f152a97a3e026ac57d539440b2e9dce74e63c678afc11
+    2d2a8f71de37da247573d8af449f58fd6adb1974afb7a44148425b10746f789b
 This artifact was rebuilt on x86_64 Linux with Rust 1.90.0 and checksummed
 wasm-pack 0.15.0, wasm-bindgen CLI 0.2.126 and Binaryen 117 release binaries.
 CI asserts exact-byte reproduction on that host; other host platforms can
@@ -30,7 +28,7 @@ client-side only and does not upload a bundle you choose. The pins do not by
 themselves audit the source, authenticate the page that displays them,
 establish external trust roots, or prove capture completeness.
 Expected sha256 of verification_presentation.js
-  edd24d9e96dee84cc9b63e13aa52cbaf59fa8283683279be622d12674d3704f9
+  e9820ead9552df7d5c4be5e68b027a1612c44df90987f6fc49689781bc340f54
 This presentation source is website/pkg/verification_presentation.js at the
 bound core/public source revision. It is copied unchanged into the web build
 output and checked before execution, separately from the WASM verifier.

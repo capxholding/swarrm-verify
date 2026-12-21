@@ -77,7 +77,7 @@
     "performed": true,
     "signature": "IK0KLhq+jA71Dw8yDNBjPvDr2YrLTEI4s7SeKGkj42TeVjNb5cb23JZVopcQ0wsqxAnlqr8gF4CdCNzx1xdCBg=="
   },
-  "schema": "evd/verdict-input/v1",
+  "schema": "evd/verdict-input/v2",
   "source_identity": {
     "account": "acct-23",
     "declared_control_domain": "UNKNOWN",
