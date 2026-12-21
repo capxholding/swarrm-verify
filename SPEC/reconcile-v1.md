@@ -8,8 +8,9 @@ deception directions visible. The Node independently scans every event in the
 bound source scope (node-v1); it never merely looks up references the agent
 supplied. Everything here is deterministic — no model participates, ever.
 Reconciliation NEVER computes verdicts itself: it builds
-`evd/verdict-input/v1` documents; the ONE derivation path is the
-verified-action verdict engine (verified-action-v1 §2), implemented identically in Python and Rust.
+`evd/verdict-input/v2` documents. The verified-action verdict engine
+(verified-action-v1 §2) derives the result for each supported version in
+Python and Rust.
 
 ## 1. Correlation (`action_id` / `external_ref`)
 
@@ -126,6 +127,20 @@ fields; this means uncomputed, not a measured zero. Callers that perform
 reconciliation must pass its complete surplus result, including an explicit
 empty list when there are no positive differences.
 
+### 4.2 Local execution findings
+
+The Node reports `FAILED_BUT_EXECUTED` when a failed claim has exactly
+one candidate, a keyed final success, and no other claim can link to that
+event. If another attempt can link to the same success, report
+`ATTEMPT_UNRESOLVED` for the failed claim. One event shared by retries
+does not establish which attempt executed.
+
+Report `REPEATED_EXECUTION` once per distinct set of two or more final
+successes sharing a declared unique value, echoed action ID or immutable
+reference with the claim. Count distinct event keys. Neither the number
+of attempts nor a common amount establishes repetition. These local
+findings leave the facts, surplus counts and verdict inputs unchanged.
+
 ## 5. `CONTRADICTED` (terminal, never softened)
 
 For a uniquely linked pair, the manifest's `material_fields` for the claim's
@@ -169,6 +184,28 @@ verified-action-v1 types nor named by the manifest, makes the pair
 construction in a Node build, and never `CONTRADICTED`, because a bare name
 collision between two independently authored vocabularies is not proof of a
 lie and this outcome is terminal.
+
+**Comparison versions (NORMATIVE).** New source comparisons use
+`evd/verdict-input/v2`. The Node and both verifiers apply the following
+rule independently to each side of a linked pair, after linkage and
+before recording or checking a material mismatch.
+
+- Remove outer ASCII whitespace (09–0D and 20 hex) from monetary
+  `value` and `currency` text. For a currency of exactly three ASCII
+  letters, use uppercase. Do not convert currencies or units.
+- Compare plain decimal values matching `-?[0-9]+(\.[0-9]+)?` in full by
+  sign and digits. Discard redundant leading integer zeros and trailing
+  fractional zeros. Keep one integer digit and omit an empty decimal
+  point. Retain a minus sign even on zero. Do not round, parse through
+  binary floating point, expand exponents, or interpret separators.
+  Other spellings compare as the trimmed text.
+- Compare other text exactly, including counterparty identifiers.
+  Keep the time tolerance, missing-field rules, adverse mismatch flag
+  and precedence above. Never use comparison keys for identity, unique
+  links, deduplication, proofs or stored source values.
+- Recompute `evd/verdict-input/v1` with the original trimmed text
+  comparison, including its recorded mismatch flag. A version change
+  cannot clear an earlier recorded contradiction.
 
 ## 6. Coverage (per bounded period; the batch is the unit)
 
@@ -297,7 +334,7 @@ values remain distinct, including in carried summary counts.
 
 ## 11. Two-party payment comparison (v2)
 
-New producers MUST emit `evd/dispute-artifact/v2` and
+Version 2 producers emit `evd/dispute-artifact/v2` and
 `evd/two-party-reconciliation/v2`. Section 10 remains frozen. A reader MUST
 use the outer schema to select the rules, refuse mixed versions and label
 v1 results **band-level comparison** wherever presented. A v1 agreement
@@ -344,3 +381,24 @@ values on each side of a conflict. Evaluate all fields before deciding.
 Only agreement is uncontested. Count each claim in exactly one outcome
 including a separate `UNCOMPARABLE` count, and count contested claims
 separately. These outcomes describe the presented evidence only.
+
+## 12. Two-party currency comparison (v3)
+
+New producers MUST emit `evd/dispute-artifact/v3` and
+`evd/two-party-reconciliation/v3`. Use the seven members, opening checks,
+ordering, statements and outcomes in §11 with the following changes.
+Apply the §5 currency rule to each receipt's currency and the currency
+suffix after the first space in an amount band. Preserve the magnitude.
+Use these comparison values for field sets, conflict details and the
+all-receipts floor. The signed receipts remain unchanged. Compare the
+verified payload bytes of both openings exactly, including counterparty
+identifiers. The source decimal rule does not apply to disclosures.
+
+When no payment amount was opened, the scope must state that only the
+currency and order of magnitude can be compared for amounts. An invalid
+opening refuses the package. The assembler identifies the submitting
+party and the failed field when known, without echoing the payload.
+
+Dispatch by the outer schema. Reject mixed versions. Recompute v1 and
+v2 under §§10 and 11 respectively, including their original currency
+spellings and statements. Never infer the version from the verdict.

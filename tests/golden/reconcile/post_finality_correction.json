@@ -60,5 +60,5 @@
     "performed": true,
     "signature": "D7v77q18ETt6CuUk0lVD3ysTR9vjTGvjtXWl8AOlSc6E+h4nfYdnleZ4Yrp1qZAAQteDOXPKV2lCNZir9RrjBQ=="
   },
-  "schema": "evd/verdict-input/v1"
+  "schema": "evd/verdict-input/v2"
 }

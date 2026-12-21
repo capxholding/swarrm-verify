@@ -33,7 +33,7 @@ CertificateCore = {
   ? asa_envelope_hash: hex32,
   ? presentation_digest: hex32,
   agent_context_digest: hex32,
-  verdict_input: { * text => any },               ; complete evd/verdict-input/v1
+  verdict_input: { * text => any },               ; complete evd/verdict-input/v1 or evd/verdict-input/v2
   limitations: [* text],                          ; closed codes, certificate-v1 §3
   current_through: ts,
   policy_version: text,

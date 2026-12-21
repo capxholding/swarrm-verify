@@ -43,7 +43,17 @@ fn inputs(package: &Value) -> Option<DisputeInputs<'_>> {
     Some((labels, package["bundles"].as_object()?, claims))
 }
 
-fn party(bundle: &Value, complete: Option<bool>, disclosures: &[Value]) -> Option<Party> {
+fn currency_view(view: &mut Map<String, Value>) {
+    use crate::action::currency_key;
+    if let Some(code) = view.get("currency").and_then(Value::as_str) {
+        view.insert("currency".into(), json!(currency_key(code)));
+    }
+    if let Some((band, code)) = view.get("amount_band").and_then(Value::as_str).and_then(|b| b.split_once(' ')) {
+        view.insert("amount_band".into(), json!(format!("{band} {}", currency_key(code))));
+    }
+}
+
+fn party(bundle: &Value, complete: Option<bool>, disclosures: &[Value], current: bool) -> Option<Party> {
     let mut pending = BTreeMap::new();
     for package in disclosures {
         let (hash, field, domain, nonce, bytes) = disclosure_fields(package)?;
@@ -72,6 +82,9 @@ fn party(bundle: &Value, complete: Option<bool>, disclosures: &[Value]) -> Optio
         };
         let hash = receipt_hash_hex(&entry["envelope"])?;
         let mut view: Map<_, _> = FIELDS[1..].iter().filter_map(|&field| Some((field.into(), body["context"].get(field)?.clone()))).collect();
+        if current {
+            currency_view(&mut view);
+        }
         view.insert("action_type".into(), body["action_type"].clone());
         for (field, (text, digest)) in pending.remove(&hash).unwrap_or_default() {
             if body["action_type"] != "payment.execute" || body["commitments"][&field] != digest {
@@ -209,29 +222,35 @@ fn statement(id: &str, parties: [&Party; 2], labels: [&str; 2], v2: bool) -> Opt
 fn version(package: &Value) -> Option<(&'static str, Option<&Map<String, Value>>)> {
     nonempty(&package["case_ref"])?;
     package["reconciliation"].as_object()?;
-    match (package["schema"].as_str()?, package.as_object()?.len()) {
-        ("evd/dispute-artifact/v1", 6) => Some(("evd/two-party-reconciliation/v1", None)),
-        ("evd/dispute-artifact/v2", 7) => Some(("evd/two-party-reconciliation/v2", Some(package["disclosures"].as_object().filter(|data| data.len() == 2)?))),
-        _ => None,
-    }
+    let schema = match (package["schema"].as_str()?, package.as_object()?.len()) {
+        ("evd/dispute-artifact/v1", 6) => return Some(("evd/two-party-reconciliation/v1", None)),
+        ("evd/dispute-artifact/v2", 7) => "evd/two-party-reconciliation/v2",
+        ("evd/dispute-artifact/v3", 7) => "evd/two-party-reconciliation/v3",
+        _ => return None,
+    };
+    Some((schema, Some(package["disclosures"].as_object().filter(|data| data.len() == 2)?)))
 }
 
-fn verified_pair(bundles: [&Value; 2], labels: [&str; 2], opened: Option<&Map<String, Value>>) -> Option<(Party, Party, &'static str)> {
+fn verified_pair(bundles: [&Value; 2], labels: [&str; 2], opened: Option<&Map<String, Value>>, current: bool) -> Option<(Party, Party, String)> {
     let (da, db, note): (&[Value], &[Value], _) = if let Some(data) = opened {
-        let (a, b) = (data.get(labels[0])?.as_array()?, data.get(labels[1])?.as_array()?);
+        let [Some(a), Some(b)] = labels.map(|name| data.get(name).and_then(Value::as_array)) else { return None };
         (a, b, if a.is_empty() && b.is_empty() { WITHHELD } else { INCLUDED })
     } else {
         (&[], &[], "")
     };
+    let mut scope = format!("{SCOPE}{note}");
+    if current && !da.iter().chain(db).any(|p| p["field"] == "amount_exact") {
+        scope.push_str(" For payment amounts, only currency and order of magnitude can be compared.");
+    }
     let [a, b] = bundles.map(|v| verify_bundle_facts(v, None));
     (a.ok && b.ok).then_some(())?;
-    Some((party(bundles[0], a.complete, da)?, party(bundles[1], b.complete, db)?, note))
+    Some((party(bundles[0], a.complete, da, current)?, party(bundles[1], b.complete, db, current)?, scope))
 }
 
 pub(crate) fn reverify(package: &Value) -> Option<Value> {
     let (schema, opened) = version(package)?;
     let (labels, bundles, contested) = inputs(package)?;
-    let (a, b, note) = verified_pair(labels.map(|name| &bundles[name]), labels, opened)?;
+    let (a, b, scope) = verified_pair(labels.map(|name| &bundles[name]), labels, opened, schema == "evd/two-party-reconciliation/v3")?;
     if a.facts["origin"] == b.facts["origin"] || a.facts["trust_root"] == b.facts["trust_root"] {
         return None;
     }
@@ -242,7 +261,7 @@ pub(crate) fn reverify(package: &Value) -> Option<Value> {
         summary.insert(outcome.into(), json!(claims.iter().filter(|claim| claim["outcome"] == outcome).count()));
     }
     summary.insert("contested".into(), json!(claims.iter().filter(|claim| claim["contested"] == true).count()));
-    let recomputed = json!({"schema": schema, "scope": format!("{SCOPE}{note}"),
+    let recomputed = json!({"schema": schema, "scope": scope,
         "parties": {labels[0]: a.facts, labels[1]: b.facts}, "claims": claims, "summary": summary});
     // Compare types as well as values; JSON booleans must not stand in for counts.
     (value_key(&recomputed)? == value_key(&package["reconciliation"])?).then_some(recomputed)

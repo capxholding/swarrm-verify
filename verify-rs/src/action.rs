@@ -366,19 +366,49 @@ fn material_fields(vi: &Value) -> Vec<String> {
     fields
 }
 
-fn field_text(v: &Value, f: &str) -> Option<String> {
-    match v.get(f) {
-        None | Some(Value::Null) => None,
-        Some(Value::String(t)) => Some(t.trim().to_string()),
-        Some(other) => Some(other.to_string()),
+fn trim_money(text: &str) -> &str {
+    text.trim_matches([' ', '\t', '\n', '\r', '\x0b', '\x0c'])
+}
+
+pub(crate) fn currency_key(raw: &str) -> String {
+    let t = trim_money(raw);
+    if t.len() == 3 && t.bytes().all(|c| c.is_ascii_alphabetic()) {
+        t.to_ascii_uppercase()
+    } else {
+        t.into()
     }
 }
 
+fn amount_key(raw: &str) -> String {
+    let text = trim_money(raw);
+    let (sign, unsigned) = text.strip_prefix('-').map_or(("", text), |v| ("-", v));
+    let digits = |v: &str| !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit());
+    let (whole, fraction) = match unsigned.split_once('.') {
+        Some((a, b)) if digits(a) && digits(b) => (a, b.trim_end_matches('0')),
+        None if digits(unsigned) => (unsigned, ""),
+        _ => return text.into(),
+    };
+    let whole = whole.trim_start_matches('0');
+    let integer = if whole.is_empty() { "0" } else { whole };
+    format!("{sign}{integer}.{fraction}").trim_end_matches('.').into()
+}
+
+fn field_text(v: &Value, f: &str, current: bool) -> Option<String> {
+    let value = v.get(f).filter(|x| !x.is_null())?;
+    let text = value.as_str().map(str::to_owned).unwrap_or_else(|| value.to_string());
+    Some(match f {
+        _ if !current => text.trim().into(),
+        "value" => amount_key(&text),
+        "currency" => currency_key(&text),
+        _ => text,
+    })
+}
+
 /// Compare every effective field; any mismatch dominates one-sided values.
-fn declared_tally(claim: &Value, event: &Value, fields: &[String]) -> (usize, bool, bool) {
+fn declared_tally(claim: &Value, event: &Value, fields: &[String], current: bool) -> (usize, bool, bool) {
     let (mut compared, mut mismatch, mut uncomparable) = (0, false, false);
     for f in fields {
-        match (field_text(claim, f), field_text(event, f)) {
+        match (field_text(claim, f, current), field_text(event, f, current)) {
             (None, None) => continue, // not a field this action class carries
             (Some(a), Some(b)) if a == b => compared += 1,
             (Some(_), Some(_)) => mismatch = true,
@@ -389,9 +419,9 @@ fn declared_tally(claim: &Value, event: &Value, fields: &[String]) -> (usize, bo
 }
 
 /// Undeclared collisions neither corroborate nor accuse either vocabulary.
-fn undeclared_disagreement(claim: &Value, event: &Value, fields: &[String]) -> bool {
+fn undeclared_disagreement(claim: &Value, event: &Value, fields: &[String], current: bool) -> bool {
     let Some(members) = claim.as_object() else { return false };
-    members.keys().any(|f| !STRUCTURAL_FIELDS.contains(&f.as_str()) && !fields.iter().any(|d| d == f) && matches!((field_text(claim, f), field_text(event, f)), (Some(a), Some(b)) if a != b))
+    members.keys().any(|f| !STRUCTURAL_FIELDS.contains(&f.as_str()) && !fields.iter().any(|d| d == f) && matches!((field_text(claim, f, current), field_text(event, f, current)), (Some(a), Some(b)) if a != b))
 }
 
 /// AGREE / MISMATCH / UNCOMPARABLE; adverse admissions count, favorable ones do not.
@@ -404,11 +434,12 @@ fn material_agreement(vi: &Value, cand: &Value) -> &'static str {
     let events = vi.get("events").and_then(|e| e.as_array()).cloned().unwrap_or_default();
     let Some(event) = events.iter().find(|e| e.is_object() && s(e, "event_key") == key) else { return "UNCOMPARABLE" };
     let fields = material_fields(vi);
-    let (compared, mismatch, uncomparable) = declared_tally(&claim, event, &fields);
+    let current = vi["schema"] == "evd/verdict-input/v2";
+    let (compared, mismatch, uncomparable) = declared_tally(&claim, event, &fields, current);
     if mismatch {
         return "MISMATCH";
     }
-    if uncomparable || compared == 0 || undeclared_disagreement(&claim, event, &fields) {
+    if uncomparable || compared == 0 || undeclared_disagreement(&claim, event, &fields, current) {
         return "UNCOMPARABLE";
     }
     "AGREE"

@@ -67,7 +67,7 @@ org_bindings_digest, mandate_lineage_digest}` as they stood at the
 `intent_interval` — the artifacts themselves are NOT inline; a Counterparty
 Assurance presentation must reproduce this digest; a verifier holding only the
 certificate renders "context bound, not carried", never "absent") ·
-`verdict_input` (the complete `evd/verdict-input/v1`) · `limitations`
+`verdict_input` (the complete `evd/verdict-input/v1` or `evd/verdict-input/v2`, with the comparison from reconcile-v1 §5 for that version) · `limitations`
 (closed text codes, enumerated below) ·
 `current_through` (the historical cut-off; current status never collapses
 into it) · `policy_version` · `attachments?` (digest manifest for large

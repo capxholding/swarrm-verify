@@ -9,10 +9,12 @@ the same commit (three-roles rule).**
 Two documents are defined here, both JSON (CDDL in
 SPEC/cddl/verified-action-v1.cddl):
 
-- **`evd/verdict-input/v1`** — the canonical evidence-input document. It
+- **`evd/verdict-input/v2`** — the canonical evidence-input document. It
   aggregates contract objects (SPEC/action-fact-v1.md) plus the
   bundle-derived authority facts (SPEC/authority-v1.md §5). Producers never
-  write verdicts into it; it carries evidence only.
+  write verdicts into it. The members match v1. The schema selects the
+  comparison in reconcile-v1 §5. Readers retain the v1 derivation for
+  historical evidence. The result vocabulary is unchanged.
 - **`evd/verdict-vector/v1`** — the verifier-derived result vector. Every
   field below is derived by the engine; no producer may award itself any
   value. Python (`verify/action.py`) and Rust (`verify-rs/src/action.rs`)
@@ -280,6 +282,8 @@ are never a substitute for the pair.
 | Threat | Rendered result |
 |---|---|
 | agent lies about value/result/reference | outcome `CONTRADICTED` |
+| v2 final unique refund, `9.0 usd` and `9.00 USD` with equal recipient | outcome `MATCHED` |
+| v2 refund differs by a cent, currency or recipient | outcome `CONTRADICTED` |
 | agent omits an action; source effect exists | outcome `ORPHAN` |
 | claim with no final source event | outcome `CLAIM_ONLY` |
 | forged/absent org root approval on binding | identity `NOT_VERIFIED` |

@@ -472,7 +472,7 @@ BirthtagPassportV1 = {
 
 ; ---------- engine input ----------
 VerdictInput = {
-  schema: "evd/verdict-input/v1",
+  schema: "evd/verdict-input/v1" / "evd/verdict-input/v2",  ; comparison per reconcile-v1 §5
   action: { action_id: text, action_class: text, ? value: text, ? currency: text },
   authority: {                                                ; bundle-derived or supplied
     identity: identity-result, authority: authority-result, intent: intent-result,
