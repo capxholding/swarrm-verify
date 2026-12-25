@@ -142,7 +142,7 @@ host and that `Cargo.lock` does not change.
 ## Supply-chain controls
 
 Every pull request runs the Rust gate, a complete-history secret scan, a
-RustSec audit with the reviewed VEX exception, CodeQL, policy checks, an
+RustSec audit of both lockfiles, CodeQL, policy checks, an
 exact-byte canonical Linux x86-64 WASM rebuild, and browser parity checks.
 Toolchains, actions, and downloaded build tools are version- or digest-pinned.
 

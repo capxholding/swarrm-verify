@@ -3,8 +3,8 @@
   "@id": "https://github.com/capxholding/swarrm-verify/security/openvex.json",
   "author": "https://github.com/capxholding",
   "role": "Document Creator",
-  "timestamp": "2026-10-30T15:37:13.102062Z",
-  "version": 4,
+  "timestamp": "2026-12-22T07:25:07.002470Z",
+  "version": 5,
   "statements": [
     {
       "vulnerability": {
@@ -17,7 +17,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "swarrm-verify performs RSA public-key signature verification only. It never executes the RSA private-key operations affected by the Marvin timing attack. RSA verification remains required for existing RFC 3161 fixtures and is not removed or hidden; the locked graph is monitored by the scheduled RustSec workflow."
+      "impact_statement": "swarrm-verify uses RSA for RFC 3161 public-key signature verification only. The verifier and test tools now lock rsa 0.10.0. Both dependency audits run without advisory exclusions."
     }
   ]
 }

@@ -39,11 +39,15 @@ if (!Array.isArray(vex.statements) || vex.statements.length !== 1) throw new Err
 const statement = vex.statements[0];
 if (statement.vulnerability?.["@id"] !== "https://rustsec.org/advisories/RUSTSEC-2023-0071") throw new Error("wrong advisory in VEX");
 if (statement.products?.length !== 1 || statement.products[0]?.["@id"] !== `pkg:cargo/swarrm-verify@${process.env.CARGO_VERSION}`) throw new Error("VEX product version differs from the release");
+if (vex.version !== 5 || !statement.impact_statement?.includes("rsa 0.10.0")) throw new Error("VEX dependency review differs");
 if (statement.status !== "not_affected" || statement.justification !== "vulnerable_code_not_in_execute_path") throw new Error("VEX status changed without review");
 if (!statement.impact_statement?.includes("public-key signature verification only")) throw new Error("VEX must state the actual execution boundary");
 NODE
 
-grep -A2 '^name = "rsa"$' verify-rs/Cargo.lock | grep -F 'version = "0.9.10"' >/dev/null
+for lock in verify-rs/Cargo.lock fuzz/Cargo.lock; do
+  test "$(awk -F '"' '/^name = "rsa"$/ { getline; print $2 }' "$lock")" = "0.10.0"
+  grep -Fx "          cargo audit --file $lock --deny yanked" .github/workflows/dependency-audit.yml >/dev/null
+done
 grep -F 'publish_results: false' .github/workflows/scorecard.yml >/dev/null
 grep -F 'node scripts/finalize-cyclonedx.mjs' .github/workflows/release.yml >/dev/null
 for workflow in .github/workflows/verifier.yml .github/workflows/release.yml; do

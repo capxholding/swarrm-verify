@@ -17,8 +17,8 @@ credentials. It retains bounded original stdout, stderr, actual producer and
 launcher exits, typed observation outcome, closure state, and UTC start/end times
 before interpretation. Any lookup diagnostic, incomplete observation, nonzero or
 missing exit, unknown output shape, filtered scope, vulnerability, or withdrawn
-locked version refuses. The existing explicitly declared Marvin exception is
-unchanged. An unavailable registry is incomplete evidence, never a passing skip.
+locked version refuses. Rust audits must run with an empty ignore list.
+An unavailable registry is incomplete evidence, never a passing skip.
 
 `snapshot.json` names the candidate-bound inputs, original tool identities,
 observation time, RustSec commit, exact opaque registry-cache member hashes and
