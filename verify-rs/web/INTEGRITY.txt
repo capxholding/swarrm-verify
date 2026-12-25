@@ -13,10 +13,10 @@ Reproduce and check:
     shasum -a 256 pkg/swarrm_verify_bg.wasm
 Expected sha256 of swarrm_verify.js (the canonical x86_64 Linux CI build
 from this source tree):
-    7b36420be6830fffcd27cad8ac96ae2fc8dea524ac0898e34b4663010d9fa902
+    6f61242c500500470f04c17cc419f36c83acbf642e90ff5fedaa08c17ecedbab
 Expected sha256 of swarrm_verify_bg.wasm (the canonical x86_64 Linux CI build
 from this source tree):
-    2d2a8f71de37da247573d8af449f58fd6adb1974afb7a44148425b10746f789b
+    f12a9925628c9345dd45dc192d4e23eddf2a666e57ffca00f3c047fa6b735881
 This artifact was rebuilt on x86_64 Linux with Rust 1.90.0 and checksummed
 wasm-pack 0.15.0, wasm-bindgen CLI 0.2.126 and Binaryen 117 release binaries.
 CI asserts exact-byte reproduction on that host; other host platforms can

@@ -19,7 +19,7 @@ serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 ryu-js = "=1.0.3"
 # `oid` feature: digest types carry AssociatedOid so rsa's Pkcs1v15Sign can
 # build the DigestInfo prefix (const-oid is already in the graph via der/p256).
-sha2 = { version = "0.10", features = ["oid"] }
+sha2 = { version = "0.11", features = ["oid"] }
 ed25519-dalek = "3"
 base64 = "0.22"
 # RFC 3161 parity crates. Exact pins are mirrored in ci/architecture_policy.json.
@@ -27,7 +27,7 @@ p256 = "=0.14.0"
 # RSA and P-384 support RFC 3161/TSA certificate chains. These pure-Rust
 # dependencies and their exact pins are mirrored in ci/architecture_policy.json.
 p384 = "=0.14.0"
-rsa = "=0.9.10"
+rsa = { version = "=0.10.0", default-features = false, features = ["encoding", "pkcs1v15"] }
 # Certificate CBOR primitives — owner sanction O·1 (§0.2·3): ciborium is the ONLY
 # Rust CBOR codec; the canonical emitter in src/cbor.rs owns determinism
 # (ciborium does not sort map keys). Exact pin mirrored in the policy file.

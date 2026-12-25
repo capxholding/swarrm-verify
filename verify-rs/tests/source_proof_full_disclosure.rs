@@ -4,6 +4,10 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{fs, path::PathBuf};
 
+fn material_digest(raw: &[u8]) -> Value {
+    Value::String(Sha256::digest(raw).iter().map(|b| format!("{b:02x}")).collect())
+}
+
 fn fixture() -> Value {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().join("tests/golden/source_proof_full_disclosure.json");
     serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap()
@@ -57,20 +61,20 @@ fn duplicate_or_over_count_material_never_reaches_asymmetric() {
     let duplicate = raw.replace("\"event_key\": \"evt-000000\"", "\"event_key\": \"evt-000000\", \"event_key\": \"evt-000000\"");
     let bytes = duplicate.as_bytes();
     input["source_proofs"][0]["material"] = Value::String(B64.encode(bytes));
-    input["source_proofs"][0]["material_digest"] = Value::String(format!("{:x}", Sha256::digest(bytes)));
+    input["source_proofs"][0]["material_digest"] = material_digest(bytes);
     assert_eq!(source_signature(&input, Some(trust)), "NONE");
 
     let mut trailing = fixture["verdict_input"].clone();
     let mut trailing_bytes = B64.decode(trailing["source_proofs"][0]["material"].as_str().unwrap()).unwrap();
     trailing_bytes.extend_from_slice(b"{}");
     trailing["source_proofs"][0]["material"] = Value::String(B64.encode(&trailing_bytes));
-    trailing["source_proofs"][0]["material_digest"] = Value::String(format!("{:x}", Sha256::digest(&trailing_bytes)));
+    trailing["source_proofs"][0]["material_digest"] = material_digest(&trailing_bytes);
     assert_eq!(source_signature(&trailing, Some(trust)), "NONE");
 
     let mut oversized = fixture["verdict_input"].clone();
     let oversized_bytes = vec![b' '; 1024 * 1024 + 1];
     oversized["source_proofs"][0]["material"] = Value::String(B64.encode(&oversized_bytes));
-    oversized["source_proofs"][0]["material_digest"] = Value::String(format!("{:x}", Sha256::digest(&oversized_bytes)));
+    oversized["source_proofs"][0]["material_digest"] = material_digest(&oversized_bytes);
     assert_eq!(source_signature(&oversized, Some(trust)), "NONE");
 
     let mut over_count = fixture["verdict_input"].clone();

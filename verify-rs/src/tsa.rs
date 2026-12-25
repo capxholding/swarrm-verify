@@ -6,7 +6,7 @@ use der::asn1::{Any, AnyRef, GeneralizedTime, IntRef, ObjectIdentifier, OctetStr
 use der::{Decode, Encode, Reader, SliceReader, Tag, TagNumber, Tagged};
 use p256::ecdsa::signature::hazmat::PrehashVerifier; // shared trait; p384 keys implement it too
 use rsa::pkcs1::DecodeRsaPublicKey;
-use rsa::{Pkcs1v15Sign, RsaPublicKey};
+use rsa::{Pkcs1v15Sign, PublicKey};
 use sha2::{Digest, Sha256, Sha384, Sha512};
 use std::collections::{BTreeMap, BTreeSet};
 use x509_cert::attr::Attributes;
@@ -155,7 +155,7 @@ fn verify_rsa(spki: &SubjectPublicKeyInfoOwned, sig: &[u8], digest: &[u8], hash_
         return false;
     }
     let Some(key_bytes) = spki.subject_public_key.as_bytes() else { return false };
-    let Ok(key) = RsaPublicKey::from_pkcs1_der(key_bytes) else { return false };
+    let Ok(key) = PublicKey::from_pkcs1_der(key_bytes) else { return false };
     let scheme = match *hash_oid {
         OID_SHA256 => Pkcs1v15Sign::new::<Sha256>(),
         OID_SHA384 => Pkcs1v15Sign::new::<Sha384>(),
